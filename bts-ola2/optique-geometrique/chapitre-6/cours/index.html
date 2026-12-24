@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 6 : champs de l'instrument, simulations (BTS OL A2)</title>
+<style>
+  :root { --bleu:#2F5496; --bleu2:#4472C4; --vert:#1B7F3B; --rouge:#C00000; --rose:#C2185B; --fond:#F5F7FB; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Times New Roman", Times, serif; font-size:18px; color:#111; background:var(--fond); line-height:1.45; }
+  header { background:var(--bleu); color:#fff; padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-family: Calibri, "Segoe UI", sans-serif; font-size:1.35em; }
+  header p { margin:6px 0 0; font-size:.9em; opacity:.9; }
+  main { max-width:980px; margin:0 auto; padding:12px; }
+  section.sim { background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.12); margin:18px 0; padding:14px 16px; scroll-margin-top:10px; }
+  h2 { font-family: Calibri, "Segoe UI", sans-serif; color:var(--bleu); margin:.2em 0 .5em; font-size:1.2em; border-bottom:2px solid var(--bleu2); padding-bottom:4px; }
+  .rappel { border:1.5px solid #000; padding:8px 12px; margin:10px 0; background:#fff; }
+  .rappel b.t { display:block; text-decoration:underline; margin-bottom:4px; }
+  button { font-family: Calibri, "Segoe UI", sans-serif; font-size:.95em; border:none; border-radius:6px; padding:9px 14px; cursor:pointer; margin:4px 4px 4px 0; }
+  .bsim { background:var(--bleu); color:#fff; }
+  .brep { background:#E8EEF8; color:var(--bleu); border:1px solid var(--bleu2); }
+  .bnav { background:var(--bleu2); color:#fff; }
+  .bnav:disabled { background:#aab; cursor:default; }
+  .simbox { display:none; border:2px solid var(--bleu2); border-radius:8px; padding:10px; margin:10px 0; background:#FBFCFE; }
+  .simbox.open, .rep.open { display:block; }
+  .simbox h3 { margin:0 0 6px; font-family: Calibri, "Segoe UI", sans-serif; color:var(--bleu2); font-size:1em; }
+  .rep { display:none; background:#F0F5EC; border-left:4px solid var(--vert); padding:8px 12px; margin:6px 0 10px; }
+  svg { width:100%; height:auto; background:#fff; border:1px solid #dde; border-radius:6px; touch-action: auto; }
+  svg text { font-family:"Times New Roman", Times, serif; paint-order: stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+  .ctrl { display:grid; grid-template-columns: auto 1fr auto; gap:6px 10px; align-items:center; margin:10px 0; font-size:.95em; }
+  .ctrl input[type=range] { width:100%; }
+  .ctrlcb { display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:.95em; }
+  .ctrlcb input { margin:0; }
+  .val { font-variant-numeric: tabular-nums; min-width:4.5em; text-align:right; }
+  .res { font-size:1.05em; padding:8px 10px; background:#EEF3FB; border-radius:6px; margin-top:6px; }
+  .res b { color:var(--rose); }
+  .q { margin:12px 0 2px; font-weight:bold; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.92em; margin:0 2px; }
+  .frac > span:first-child { border-bottom:1px solid currentColor; padding:0 3px; }
+  .frac > span:last-child { padding:0 3px; }
+  .chain { white-space:nowrap; font-size:1.05em; }
+  .arr { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1; }
+  .arr small { font-size:.75em; }
+  .arr span.a { font-size:1.2em; }
+  .step { min-height:4.6em; padding:8px 10px; background:#EEF3FB; border-radius:6px; margin-top:6px; }
+  .leg { font-size:.85em; color:#333; }
+  .cons { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin:2px 0 8px; font-size:.95em; }
+  .cons span { font-weight:bold; }
+  .cons label { border:1px solid #2B6CB0; border-radius:16px; padding:3px 12px; cursor:pointer; color:#2B6CB0; }
+  .cons input { accent-color:#E67E00; margin:0 4px 0 0; }
+  .cons label:has(input:checked) { background:#2B6CB0; color:#fff; }
+  .consx { margin-top:8px; line-height:1.5; }
+  .consx:empty { display:none; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .col { background:#fff; border:1px solid #c9d4ea; border-radius:6px; padding:8px; }
+  .ct { font-family: Calibri, "Segoe UI", sans-serif; font-weight:bold; color:var(--bleu); margin-bottom:4px; }
+  .pos { font-size:.88em; margin-top:6px; }
+  .note { font-size:.78em; color:#555; margin-top:6px; font-style:italic; }
+  @media (max-width:560px) { .cols { grid-template-columns:1fr; } }
+  .chainbox { margin-top:8px; padding:6px 10px; background:#fff; border:1px solid #c9d4ea; border-radius:6px; text-align:center; font-size:1.1em; }
+  footer { text-align:center; color:#567; font-size:.8em; padding:16px; font-family: Calibri, sans-serif; }
+.frac>span:last-child .ov{margin-top:4px}
+.ov{display:inline-block;border-top:1px solid currentColor;line-height:1.15;padding-top:1px}
+
+.f{white-space:nowrap;display:inline-block}
+.g{display:block;margin-top:8px}.g>b:first-child{display:block}
+u.et{font-weight:bold;color:var(--bleu)}
+.duo{display:grid;grid-template-columns:3fr 2fr;gap:10px;align-items:start}
+@media (max-width:640px){.duo{grid-template-columns:1fr}}
+table.t{border-collapse:collapse;margin:8px auto;font-size:.95em}table.t td,table.t th{border:1px solid #9ab;padding:4px 9px;text-align:center}table.t th{background:#D9E2F3}
+.r{color:var(--rouge)}.b{color:#1F4FBF}.v{color:var(--vert)}
+.step{min-height:0}
+.arr{display:inline-grid;grid-template-rows:1.15em 2px 1.15em;vertical-align:middle;position:relative;top:-.107em;margin:0 .35em;justify-items:center;align-items:end}
+.arr small{font-size:.75em;padding:0 1.1em;line-height:1.2}
+.arr .l{position:relative;height:0;width:100%;min-width:3em;border-top:1.5px solid currentColor;align-self:center}
+.arr .l::after{content:"";position:absolute;right:-1px;top:-.75px;transform:translateY(-50%);border-left:8px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+@media (max-width:560px){body{font-size:17px}main{padding:8px}section.sim{padding:12px 10px}.simbox{padding:8px 6px}.ctrl{grid-template-columns:1fr auto}.ctrl label{grid-column:1/3}}
+</style>
+</head>
+<body>
+<header><h1>Chapitre 6 : champs de l'instrument</h1><p>BTS OL A2, Optique géométrique et physique, Cédric Martin</p></header>
+<main>
+<section class="sim" id="sim1">
+  <h2>Le point B s'éloigne de l'axe</h2>
+  <div class="rappel"><b class="t">Rappel</b>
+    <b class="r">Champ de pleine lumière</b> : le faisceau utile couvre entièrement la pupille P.<br>
+    <b class="b">Champ moyen</b> : le rayon moyen, qui passe par le centre de P, s'appuie sur le bord de la lucarne L.<br>
+    <b class="v">Champ total</b> : au moins un rayon traverse encore l'instrument.
+  </div>
+  <p>Déplace B dans le plan des champs (PDC) et regarde comment la lucarne coupe peu à peu le faisceau.</p>
+  <button class="bsim" data-open="box1">Afficher la simulation</button>
+  <div class="simbox" id="box1">
+    <h3>Simulation</h3>
+    <div class="cons" id="place"><span>Placer B :</span>
+      <button class="brep" data-b="A">en A</button><button class="brep" data-b="PL">en B<sub>PL</sub></button><button class="brep" data-b="M">en B<sub>M</sub></button><button class="brep" data-b="T">en B<sub>T</sub></button></div>
+    <div class="duo"><svg id="svg1" viewBox="0 0 470 400"></svg><svg id="svg1b" viewBox="0 0 310 400"></svg></div>
+    <div class="leg">Coupe : faisceau utile hachuré, rayons arrêtés en pointillés. Champ observé : vue de face, avec la position de B.</div>
+    <div class="ctrl">
+      <label for="sB">Distance AB</label><input type="range" id="sB" min="0" max="3.5" step="0.01" value="0.6"><span class="val" id="vB"></span>
+      <label for="sL">Rayon de L</label><input type="range" id="sL" min="0.5" max="1" step="0.05" value="0.7"><span class="val" id="vL"></span>
+      <label for="sP">Rayon de P</label><input type="range" id="sP" min="0.2" max="0.6" step="0.05" value="0.4"><span class="val" id="vP"></span>
+    </div>
+    <div class="res" id="res1"></div>
+  </div>
+  <p class="q">1) Pourquoi l'éclairement ne change-t-il pas entre A et B<sub>PL</sub> ?</p>
+  <button class="brep" data-open="r11">Afficher la réponse</button>
+  <div class="rep" id="r11">Parce que la lucarne n'arrête encore aucun rayon : le faisceau utile couvre toute la pupille.</div>
+  <p class="q">2) Augmente le rayon de P. Que deviennent les trois champs ?</p>
+  <button class="brep" data-open="r12">Afficher la réponse</button>
+  <div class="rep" id="r12">Le champ moyen ne change pas : il ne dépend que de la lucarne et des distances. Le champ de pleine lumière diminue et le champ total augmente : la couronne de contour s'élargit.</div>
+  <p class="q">3) L'éclairement au bord du champ moyen est-il exactement la moitié du maximum ?</p>
+  <button class="brep" data-open="r13">Afficher la réponse</button>
+  <div class="rep" id="r13">Dans le plan de coupe, la moitié exacte du faisceau est arrêtée. Vu de face, le bord de la lucarne est arrondi : la part de lumière qui passe est donc un peu inférieure à la moitié. On retient « environ la moitié ».</div>
+</section>
+<section class="sim" id="sim2">
+  <h2>Construire les trois champs</h2>
+  <div class="rappel"><b class="t">Rappel</b>
+    On repère d'abord le plan des champs, la pupille et la lucarne. Puis, à partir d'<b>un bord de la lucarne</b>, on trace trois droites qui passent par un bord, le centre et l'autre bord de la pupille.</div>
+  <p>Exemple complet du cours, dans l'espace intermédiaire. Avance étape par étape.</p>
+  <button class="bsim" data-open="box2">Afficher la simulation</button>
+  <div class="simbox" id="box2">
+    <h3>Simulation</h3>
+    <svg id="svg2" viewBox="0 0 620 452"></svg>
+    <div><button class="bnav" id="prev">Étape précédente</button><button class="bnav" id="next">Étape suivante</button></div>
+    <div class="step" id="st"></div>
+  </div>
+  <p class="q">Pourquoi L<sub>2</sub> ne limite-t-elle pas les champs ?</p>
+  <button class="brep" data-open="r21">Afficher la réponse</button>
+  <div class="rep" id="r21">Sa monture est bien un diaphragme, mais depuis le centre de D elle est vue sous un angle plus grand que L<sub>1</sub>. C'est donc L<sub>1</sub> qui est la lucarne.</div>
+</section>
+</main>
+<footer>Institut Emmanuel d'Alzon, BTS Opticien Lunetier</footer>
+<script>
+/* ---------- ouverture / fermeture ---------- */
+document.querySelectorAll('[data-open]').forEach(b => {
+  const t = document.getElementById(b.dataset.open);
+  const lab = b.textContent;
+  b.addEventListener('click', () => {
+    const o = t.classList.toggle('open');
+    b.textContent = o ? lab.replace('Afficher', 'Masquer') : lab;
+  });
+});
+function openFromHash() {
+  const h = location.hash.replace('#', '');
+  const n = { sim1: 'box1', sim2: 'box2' }[h];
+  document.querySelectorAll('section.sim').forEach(s => { s.style.display = (!n || s.id === h) ? '' : 'none'; });
+  if (n) {
+    const box = document.getElementById(n);
+    if (!box.classList.contains('open')) document.querySelector(`[data-open="${n}"]`).click();
+    setTimeout(() => document.getElementById(h).scrollIntoView({ behavior: 'smooth' }), 60);
+  }
+}
+window.addEventListener('hashchange', openFromHash);
+
+/* ---------- outils SVG ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.innerHTML = text;
+  svg.appendChild(e); return e;
+}
+function defs(svg) {
+  const d = el(svg, 'defs', {});
+  d.innerHTML = `
+    <pattern id="h${svg.id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#777" stroke-width="1"/></pattern>
+    <marker id="a${svg.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+    <marker id="m${svg.id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>`;
+}
+function view(x0, x1, yc, sc) { return { X: x => (x - x0) * sc, Y: y => yc - y * sc, sc }; }
+function line(svg, v, a, b, o = {}) {
+  return el(svg, 'line', { x1: v.X(a[0]), y1: v.Y(a[1]), x2: v.X(b[0]), y2: v.Y(b[1]),
+    stroke: o.c || '#000', 'stroke-width': o.w || 1.4, 'stroke-dasharray': o.d || '', ...(o.extra || {}) });
+}
+// nom de lentille : toujours centré au-dessus de la lentille (dy : léger décalage vers le haut si un trait passe)
+function lens(svg, v, x, R, name, dy = 0) {
+  el(svg, 'line', { x1: v.X(x), y1: v.Y(-R), x2: v.X(x), y2: v.Y(R), stroke: '#000', 'stroke-width': 2,
+    'marker-start': `url(#a${svg.id})`, 'marker-end': `url(#a${svg.id})` });
+  el(svg, 'text', { x: v.X(x), y: v.Y(R) - 9 - dy, 'font-size': 16, 'text-anchor': 'middle' }, name);
+}
+function diaph(svg, v, x, r, outer, c = '#000', dash = '') {
+  for (const s of [1, -1]) line(svg, v, [x, s * r], [x, s * outer], { c, w: 4, d: dash });
+}
+// nom de point : centré au-dessus (up) ou en dessous du point ; off (px) l'éloigne de l'axe si un trait passe
+function tick(svg, v, x, label, up, off = 0, dx = 0) {
+  line(svg, v, [x, -0.1], [x, 0.1], { w: 1.2 });
+  if (label) el(svg, 'text', { x: v.X(x) + dx, y: up ? v.Y(0) - 9 - off : v.Y(0) + 19 + off, 'font-size': 15, 'text-anchor': 'middle' }, label);
+}
+const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
+
+
+const RO='#C00000',BL='#1F4FBF',VE='#1B7F3B';
+const sub=(a,b)=>a+'<tspan font-size="11" dx="1" dy="4" stroke-width="0">'+b+'</tspan>';
+const M=innerWidth<560; // téléphone : noms agrandis
+function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.id==='svg2'?20:M?18:16),'text-anchor':'middle',fill:o.c||'#000','font-weight':o.b?'bold':'normal'},t);}
+/* =================== Le point B s'éloigne =================== */
+(function(){
+  const svg=document.getElementById('svg1'),sv=document.getElementById('svg1b');
+  const AP=4,LP=1.6,AL=AP-LP,k=AP/LP; const $=i=>document.getElementById(i);
+  const v=view(-0.75,0,205,78);
+  const lim=(L,P)=>({PL:k*(L-P)+P,M:k*L,T:k*(L+P)-P});
+  function part(b,L,P){ // part de la pupille non cachée par la lucarne (surfaces de disques)
+    const R=L*AP/AL,d=Math.abs(b*(1-AP/AL)); if(d>=R+P)return 0; if(d<=R-P)return 1;
+    const a1=Math.acos((d*d+P*P-R*R)/(2*d*P)),a2=Math.acos((d*d+R*R-P*P)/(2*d*R));
+    return (P*P*(a1-Math.sin(2*a1)/2)+R*R*(a2-Math.sin(2*a2)/2))/(Math.PI*P*P);
+  }
+  const X=x=>v.X(x),sy=52,Y=y=>205-y*sy, pl=(a,b,o)=>el(svg,'line',{x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:o.c||'#000','stroke-width':o.w||1.5,'stroke-dasharray':o.d||''});
+  function draw(){
+    const L=+sL.value,P=+sP.value,b=+sB.value,m=lim(L,P);
+    vB.textContent=fmt(b)+' cm';vL.textContent=fmt(L)+' cm';vP.textContent=fmt(P)+' cm';
+    svg.innerHTML='';defs(svg);sv.innerHTML='';defs(sv);
+    const z=b<=m.PL+.004?0:b<=m.M+.004?1:b<=m.T+.004?2:3, c=['#C00000','#1F4FBF','#1B7F3B','#666'][z], E=AP+.75;
+    const at=(yp,x)=>b+(yp-b)*x/AP;
+    // plus haut rayon qui passe par L : arrivée sur P
+    const top=Math.min(P,b+(L-b)*AP/AL), ok=top>-P+1e-3;
+    if(ok) el(svg,'polygon',{points:[[0,b],[E,at(top,E)],[E,at(-P,E)]].map(q=>X(q[0])+','+Y(q[1])).join(' '),fill:`url(#h${svg.id})`});
+    pl([-.7,0],[E,0],{w:1,d:'9 3 2 3'}); pl([0,-3.4],[0,3.6],{w:1.4});
+    for(const [x,r] of [[AL,L],[AP,P]]) for(const s of [1,-1]) pl([x,s*r],[x,s*2.4],{w:4});
+    if(top<P-1e-3) pl([0,b],[AL,at(P,AL)],{c,d:'5 4',w:1.3});
+    if(ok){pl([0,b],[E,at(top,E)],{c,w:2});pl([0,b],[E,at(-P,E)],{c,w:2});}
+    else if(z<3) pl([0,b],[E,at(-P,E)],{c,w:2});
+    else pl([0,b],[AL,at(-P,AL)],{c,d:'5 4',w:1.3});
+    lab(svg,X(0),14,'PDC'); lab(svg,X(AL),Y(2.4)-9,'L'); lab(svg,X(AP),Y(2.4)-9,'P'); lab(svg,X(0)-14,Y(0)+18,'A');
+    el(svg,'circle',{cx:X(0),cy:Y(b),r:4,fill:c}); if(b>.35) lab(svg,X(0)-17,Y(b)+5,'B',{c,b:1});
+    // champ observé
+    const cx=155,cy=205,s=52;
+    for(const [r,col,d] of [[m.T,VE,''],[m.M,BL,'7 5'],[m.PL,RO,'']]) el(sv,'circle',{cx,cy,r:Math.max(0,r*s*.8),fill:r===m.PL?'#FBE3E3':'none',stroke:col,'stroke-width':2.2,'stroke-dasharray':d});
+    lab(sv,cx,18,'Champ observé',{s:M?18:15});
+    line(sv,{X:x=>x,Y:y=>y},[cx-5,cy],[cx+5,cy],{w:1.3});line(sv,{X:x=>x,Y:y=>y},[cx,cy-5],[cx,cy+5],{w:1.3});
+    lab(sv,cx,cy+22,'A');
+    el(sv,'circle',{cx,cy:cy-b*s*.8,r:5,fill:c,stroke:'#fff','stroke-width':1.5}); if(b>.35){ // nom B : première place où aucun cercle ne le touche
+      const yb=cy-b*s*.8,h=M?18:16,rs=[m.PL,m.M,m.T].map(r=>r*s*.8),ok=(x,y)=>{const u=h*.42+2,w=h*.38+3,dx=Math.max(0,Math.abs(x-cx)-u),dy=Math.max(0,Math.abs(y-cy)-w),a=Math.hypot(dx,dy),z=Math.hypot(Math.abs(x-cx)+u,Math.abs(y-cy)+w);return !rs.some(r=>r>a&&r<z)&&!(Math.abs(x-cx)<u+7&&y+w>cy-7);};
+      const q=[16,18,20,22,24,27,30,34,38,42].flatMap(d=>[[0,-d],[0,d],[d,0],[-d,0],[d*.8,-d*.7],[d*.8,d*.7]]).find(p=>ok(cx+p[0],yb+p[1]))||[0,-16];
+      lab(sv,cx+q[0],yb+q[1]+h*.34,'B',{c,b:1}); }
+    lab(sv,60,385,'pleine lumière',{s:13,c:RO});lab(sv,160,385,'moyen',{s:13,c:BL});lab(sv,245,385,'total',{s:13,c:VE});
+    const e=Math.round(part(b,L,P)*100);
+    const T=['B est dans le <b>champ de pleine lumière</b> : aucun rayon n\'est arrêté par L.','B est dans le champ de contour, à l\'intérieur du <b>champ moyen</b> : L arrête moins de la moitié du faisceau.','B est dans le champ de contour, entre le bord du champ moyen et celui du <b>champ total</b> : L arrête plus de la moitié du faisceau.','B est <b>hors du champ total</b> : plus aucun rayon ne traverse, B est invisible.'];
+    const ed=Math.abs(b-m.PL)<.006?'B est au <b>bord du champ de pleine lumière</b> : le rayon du haut frôle le bord de L, le faisceau est encore entier.':Math.abs(b-m.M)<.006?'B est au <b>bord du champ moyen</b> : le rayon moyen touche le bord de L, la moitié du faisceau est arrêtée.':Math.abs(b-m.T)<.006?'B est au <b>bord du champ total</b> : un seul rayon passe encore.':T[z];
+    res1.innerHTML=ed+`<br>Éclairement : environ <b>${e} %</b> du maximum.<br><span class="f r">r<sub>PL</sub> = ${fmt(m.PL)} cm</span> &nbsp; <span class="f b">r<sub>M</sub> = ${fmt(m.M)} cm</span> &nbsp; <span class="f v">r<sub>T</sub> = ${fmt(m.T)} cm</span>`;
+  }
+  const res1=$('res1'),sB=$('sB'),sL=$('sL'),sP=$('sP'),vB=$('vB'),vL=$('vL'),vP=$('vP');
+  [sB,sL,sP].forEach(e=>e.addEventListener('input',draw));
+  document.querySelectorAll('#place button').forEach(b=>b.addEventListener('click',()=>{const m=lim(+sL.value,+sP.value);sB.value=b.dataset.b==='A'?0:m[b.dataset.b];draw();}));
+  draw();
+})();
+/* =================== Construire les trois champs =================== */
+(function(){
+  const svg=document.getElementById('svg2'),st=document.getElementById('st'),pv=document.getElementById('prev'),nx=document.getElementById('next');
+  const v=view(-2.6,0,238,56); let n=0;
+  const F=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`,f=s=>`<span class="f">${s}</span>`,s_=(a,b)=>`${a}<sub>${b}</sub>`,ov=s=>`<span class="ov">${s}</span>`;
+  const ar=l=>`<span class="arr"><small>L<sub>${l}</sub></small><span class="l"></span><small></small></span>`;
+  const ch=s=>`<div class="chainbox"><span class="chain">${s}</span></div>`;
+  const G='<span class="g"><b>Graphiquement</b>',C='<span class="g"><b>Par calcul</b>',Z='</span>';
+  const P=[
+   ['Étape 1','le montage.',`L<sub>1</sub> (rayon 2 cm), diaphragme D (rayon 0,6 cm) à 3,5 cm de L<sub>1</sub>, et L<sub>2</sub> (rayon 3,5 cm) à 7 cm de L<sub>1</sub>. Le point A est sur l'axe, 2 cm avant L<sub>1</sub>. Distance focale image de L<sub>1</sub> : ${f("f′<sub>1</sub> = 1,5 cm")}.`],
+   ['Étape 2','chercher le plan des champs, donc l\'image intermédiaire A<sub>1</sub>.',
+     G+`On utilise le rayon <b class="b">bleu</b> qui arrive au bord de L<sub>1</sub>. Le rayon parallèle qui passe par le centre de L<sub>1</sub> (<span style="color:#E67E00">orange</span>) coupe le plan focal image au foyer secondaire φ′<sub>1</sub>. Le rayon émergent passe par φ′<sub>1</sub> et coupe l'axe en A<sub>1</sub>. (Rayon de construction : on ne tient pas compte de D.)`+Z
+     +C+f(`${F('1',ov(s_('L','1')+s_('A','1')))} = ${F('1',ov(s_('L','1')+'A'))} + ${F('1','f′<sub>1</sub>')} = ${F('1','−2')} + ${F('1','1,5')}`)+` donc ${f(ov(s_('L','1')+s_('A','1'))+' = 6 cm')}. Le calcul confirme le tracé. Le plan des champs (PDC) est le plan de A<sub>1</sub>.`+Z+ch(`A ${ar(1)} A<sub>1</sub>`)],
+   ['Étape 3','chercher la pupille, vue de A<sub>1</sub> sous le plus petit angle.',
+     G+`Depuis A<sub>1</sub>, on vise le bord de L<sub>1</sub> et le bord de D : c'est D qui est vu sous le plus petit angle (trait <span style="color:#C2185B">rose</span>).`+Z
+     +C+`${f(`D : ${F('0,6','2,5')} = 0,24`)} ; ${f(`L<sub>1</sub> : ${F('2','6')} = 0,33`)} ; ${f(`L<sub>2</sub> : ${F('3,5','1')} = 3,5`)}. D est le DO et la pupille intermédiaire.`+Z+ch(`PE ${ar(1)} DO ≡ D ≡ PI`)],
+   ['Étape 4','chercher la lucarne, vue du centre de D sous le plus petit angle.',
+     G+`Depuis le centre de D, on vise le bord de L<sub>1</sub> et le bord de L<sub>2</sub> : c'est L<sub>1</sub> qui est vue sous le plus petit angle (trait <span style="color:#C2185B">rose</span>).`+Z
+     +C+`${f(`L<sub>1</sub> : ${F('2','3,5')} = 0,57`)} ; ${f(`L<sub>2</sub> : ${F('3,5','3,5')} = 1`)}. L<sub>1</sub> est le DC et la lucarne intermédiaire.`+Z+ch(`LI ≡ DC ≡ L<sub>1</sub> ${ar(2)} LS`)],
+   ['Étape 5','bord du <span class="r">champ de pleine lumière</span>.',
+     G+`On part du bord E de la lucarne et on passe par le bord F de la pupille, du même côté de l'axe. La droite <b class="r">rouge</b> coupe le PDC en B<sub>PLi</sub>.`+Z
+     +C+`Triangles de sommet F : ${f(`IB<sub>PLi</sub> = ${F('2,5','3,5')} × (2 − 0,6) = 1 cm`)}, donc ${f('<b class="r">r<sub>PLi</sub> = 1 − 0,6 = 0,40 cm</b>')}.`+Z+ch(`AB<sub>PL</sub> ${ar(1)} A<sub>1</sub>B<sub>PLi</sub>`)],
+   ['Étape 6','bord du <span class="b">champ moyen</span>.',
+     G+`Toujours à partir de E, on passe par le centre G de la pupille. La droite <b class="b">bleue</b> coupe le PDC en B<sub>Mi</sub>.`+Z
+     +C+`Triangles de sommet G : ${f(`<b class="b">r<sub>Mi</sub></b> = ${F('2,5','3,5')} × 2 = <b class="b">1,43 cm</b>`)}.`+Z+ch(`AB<sub>M</sub> ${ar(1)} A<sub>1</sub>B<sub>Mi</sub>`)],
+   ['Étape 7','bord du <span class="v">champ total</span>.',
+     G+`À partir de E, on passe par l'autre bord H de la pupille. La droite <b class="v">verte</b> coupe le PDC en B<sub>Ti</sub>.`+Z
+     +C+`Triangles de sommet H : ${f(`KB<sub>Ti</sub> = ${F('2,5','3,5')} × (2 + 0,6) = 1,86 cm`)}, donc ${f('<b class="v">r<sub>Ti</sub> = 1,86 + 0,6 = 2,46 cm</b>')}.<br>Vérification : ${f('2r<sub>Mi</sub> − r<sub>PLi</sub> = 2,86 − 0,40 = 2,46 cm')}.`+Z+ch(`AB<sub>T</sub> ${ar(1)} A<sub>1</sub>B<sub>Ti</sub>`)],
+   ['Bilan','les diamètres des champs dans les trois espaces.',
+     `Le point le plus proche de l'axe est le bord du CPL, le plus éloigné celui du champ total. On passe aux autres espaces avec ${f('γ<sub>1</sub> = −3')} (on divise par 3) et ${f('γ<sub>2</sub> = 2')} (on multiplie par 2).
+     <table class="t"><tr><th>Ø (cm)</th><th class="r">CPL</th><th class="b">moyen</th><th class="v">total</th></tr><tr><td>objet</td><td>0,27</td><td>0,95</td><td>1,64</td></tr><tr><td>interm.</td><td>0,80</td><td>2,86</td><td>4,91</td></tr><tr><td>image</td><td>1,60</td><td>5,71</td><td>9,83</td></tr></table>`+ch(`AB ${ar(1)} A<sub>1</sub>B<sub>i</sub> ${ar(2)} A′B′`)]];
+  const dot=(x,y,c)=>el(svg,'circle',{cx:v.X(x),cy:v.Y(y),r:4,fill:c});
+  function draw(){
+    svg.innerHTML='';defs(svg);
+    line(svg,v,[-2.5,0],[8.3,0],{w:1,d:'9 3 2 3'}); lens(svg,v,0,2,'');lens(svg,v,7,3.5,'');
+    for(const s of [1,-1]) line(svg,v,[3.5,s*.6],[3.5,s*2.8],{w:4});
+    line(svg,v,[-2,-.08],[-2,.08],{w:1.3});
+    if(n>=1) line(svg,v,[6,-3.4],[6,3.0],{w:1.2,d:'6 4'});
+    if(n===1){ line(svg,v,[-2,0],[0,2],{c:BL,w:2});line(svg,v,[0,2],[6,0],{c:BL,w:2});line(svg,v,[-1.2,-1.2],[1.62,1.62],{c:'#E67E00',w:1.7,d:'6 4'});line(svg,v,[1.5,-2.2],[1.5,2.4],{c:'#777',d:'4 4',w:1.2});dot(1.5,1.5,'#E67E00'); lab(svg,v.X(1.5)+24,v.Y(1.5)-13,sub('φ′','1'),{c:'#E67E00',b:1}); line(svg,v,[1.5,-.08],[1.5,.08],{w:1.3}); lab(svg,v.X(1.5)+16,v.Y(0)+20,sub('F′','1')); }
+    if(n===2){ line(svg,v,[6,0],[3.5,.6],{c:'#C2185B',w:2.4});line(svg,v,[6,0],[0,2],{c:'#777',w:1.6}); }
+    if(n===3){ line(svg,v,[3.5,0],[0,2],{c:'#C2185B',w:2.4});line(svg,v,[3.5,0],[7,3.5],{c:'#777',w:1.6}); }
+    const D=[[.6,RO,'PLi'],[0,BL,'Mi'],[-.6,VE,'Ti']];
+    if(n>=4){ if(n===4)line(svg,v,[3.5,.6],[6,.6],{c:'#555',d:'4 4',w:1.1}); if(n===6)line(svg,v,[3.5,-.6],[6,-.6],{c:'#555',d:'4 4',w:1.1}); }
+    D.forEach(([yp,c,t],i)=>{ if(n>=4+i){ const y=x=>2+(yp-2)/3.5*x; line(svg,v,[0,2],[7,y(7)],{c,w:(n===4+i||n===7)?2.6:1.6}); dot(6,y(6),c);} });
+    // noms en dernier
+    lab(svg,v.X(-2),v.Y(0)+23,'A');
+    lab(svg,v.X(0),v.Y(2)-12,n>=3?sub('L','1')+'<tspan dy="-4"> ≡ DC</tspan>':sub('L','1')); lab(svg,v.X(7),v.Y(3.5)-12,sub('L','2'));
+    lab(svg,v.X(3.5)-(M&&n>=2?6:0),v.Y(2.8)-10,n>=2?'D ≡ DO':'D');
+    if(n>=1){ lab(svg,v.X(6),v.Y(3.0)-10,'PDC',M?{s:17}:{}); lab(svg,v.X(6)+17,v.Y(0)-9,sub('A','1')); }
+    if(n>=4){ lab(svg,v.X(0)-16,v.Y(2)+12,'E',{s:M?18:15});
+      if(n===4){lab(svg,v.X(3.5)+15,v.Y(.6)-8,'F',{s:M?18:15});lab(svg,v.X(6)+13,v.Y(.6)-4,'I',{s:M?18:15});}
+      if(n===5)lab(svg,v.X(3.5)+15,v.Y(0)-9,'G',{s:M?18:15});
+      if(n===6){lab(svg,v.X(3.5)-15,v.Y(-.6)+19,'H',{s:M?18:15});lab(svg,v.X(6)+13,v.Y(-.6)+16,'K',{s:M?18:15});} }
+    D.forEach(([yp,c,t],i)=>{ if(n>=4+i){ const y6=2+(yp-2)/3.5*6; i===1?lab(svg,v.X(6)+28,v.Y(-1.37),sub('B',t),{c,b:1,s:M?18:16}):i?lab(svg,v.X(6)-28,v.Y(y6)+24,sub('B',t),{c,b:1}):lab(svg,v.X(6)+(M?28:27),v.Y(-.2)+(M?6:5),sub('B',t),{c,b:1,s:M?17:15}); } });
+    const p=P[n]; st.innerHTML=`<u class="et">${p[0]}</u> : ${p[1]}<span class="g">${p[2]}</span>`;
+    pv.disabled=n===0;nx.disabled=n===P.length-1;
+  }
+  pv.addEventListener('click',()=>{n--;draw();});nx.addEventListener('click',()=>{n++;draw();}); draw();
+})();
+openFromHash();
+</script>
+</body>
+</html>
