@@ -75,6 +75,8 @@ table.t{border-collapse:collapse;margin:8px auto;font-size:.95em}table.t td,tabl
 .arr .l{position:relative;height:0;width:100%;min-width:3em;border-top:1.5px solid currentColor;align-self:center}
 .arr .l::after{content:"";position:absolute;right:-1px;top:-.75px;transform:translateY(-50%);border-left:8px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 @media (max-width:560px){body{font-size:17px}main{padding:8px}section.sim{padding:12px 10px}.simbox{padding:8px 6px}.ctrl{grid-template-columns:1fr auto}.ctrl label{grid-column:1/3}}
+.duo svg{display:block;max-height:74vh}
+@media (max-width:640px){.duo{gap:6px}#box1 h3{display:none}#box1 .cons{margin:0 0 4px;gap:4px}#box1 .cons span{width:100%}#box1 .cons button{margin:0;padding:7px 10px}#box1 .ctrl{grid-template-columns:auto 1fr auto;gap:8px;margin:8px 0}#box1 .ctrl label{grid-column:auto}#box1 .val{min-width:3.9em}#box1 .res{line-height:1.35}}
 </style>
 </head>
 <body>
@@ -93,14 +95,14 @@ table.t{border-collapse:collapse;margin:8px auto;font-size:.95em}table.t td,tabl
     <h3>Simulation</h3>
     <div class="cons" id="place"><span>Placer B :</span>
       <button class="brep" data-b="A">en A</button><button class="brep" data-b="PL">en B<sub>PL</sub></button><button class="brep" data-b="M">en B<sub>M</sub></button><button class="brep" data-b="T">en B<sub>T</sub></button></div>
-    <div class="duo"><svg id="svg1" viewBox="0 0 470 400"></svg><svg id="svg1b" viewBox="0 0 310 400"></svg></div>
-    <div class="leg">Coupe : faisceau utile hachuré, rayons arrêtés en pointillés. Champ observé : vue de face, avec la position de B.</div>
+    <div class="duo"><svg id="svg1" viewBox="0 0 470 345"></svg><svg id="svg1b" viewBox="0 0 310 360"></svg></div>
     <div class="ctrl">
       <label for="sB">Distance AB</label><input type="range" id="sB" min="0" max="3.5" step="0.01" value="0.6"><span class="val" id="vB"></span>
       <label for="sL">Rayon de L</label><input type="range" id="sL" min="0.5" max="1" step="0.05" value="0.7"><span class="val" id="vL"></span>
       <label for="sP">Rayon de P</label><input type="range" id="sP" min="0.2" max="0.6" step="0.05" value="0.4"><span class="val" id="vP"></span>
     </div>
     <div class="res" id="res1"></div>
+    <div class="leg">Coupe : faisceau utile hachuré, rayons arrêtés en pointillés. Champ observé : vue de face, avec la position de B.</div>
   </div>
   <p class="q">1) Pourquoi l'éclairement ne change-t-il pas entre A et B<sub>PL</sub> ?</p>
   <button class="brep" data-open="r11">Afficher la réponse</button>
@@ -199,7 +201,7 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
 /* =================== Le point B s'éloigne =================== */
 (function(){
   const svg=document.getElementById('svg1'),sv=document.getElementById('svg1b');
-  const AP=4,LP=1.6,AL=AP-LP,k=AP/LP; const $=i=>document.getElementById(i);
+  const petit=matchMedia('(max-width:640px)'); const AP=4,LP=1.6,AL=AP-LP,k=AP/LP; const $=i=>document.getElementById(i);
   const v=view(-0.75,0,205,78);
   const lim=(L,P)=>({PL:k*(L-P)+P,M:k*L,T:k*(L+P)-P});
   function part(b,L,P){ // part de la pupille non cachée par la lucarne (surfaces de disques)
@@ -217,7 +219,7 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
     // plus haut rayon qui passe par L : arrivée sur P
     const top=Math.min(P,b+(L-b)*AP/AL), ok=top>-P+1e-3;
     if(ok) el(svg,'polygon',{points:[[0,b],[E,at(top,E)],[E,at(-P,E)]].map(q=>X(q[0])+','+Y(q[1])).join(' '),fill:`url(#h${svg.id})`});
-    pl([-.7,0],[E,0],{w:1,d:'9 3 2 3'}); pl([0,-3.4],[0,3.6],{w:1.4});
+    pl([-.7,0],[E,0],{w:1,d:'9 3 2 3'}); pl([0,-2.55],[0,3.6],{w:1.4});
     for(const [x,r] of [[AL,L],[AP,P]]) for(const s of [1,-1]) pl([x,s*r],[x,s*2.4],{w:4});
     if(top<P-1e-3) pl([0,b],[AL,at(P,AL)],{c,d:'5 4',w:1.3});
     if(ok){pl([0,b],[E,at(top,E)],{c,w:2});pl([0,b],[E,at(-P,E)],{c,w:2});}
@@ -226,23 +228,30 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
     lab(svg,X(0),14,'PDC'); lab(svg,X(AL),Y(2.4)-9,'L'); lab(svg,X(AP),Y(2.4)-9,'P'); lab(svg,X(0)-14,Y(0)+18,'A');
     el(svg,'circle',{cx:X(0),cy:Y(b),r:4,fill:c}); if(b>.35) lab(svg,X(0)-17,Y(b)+5,'B',{c,b:1});
     // champ observé
-    const cx=155,cy=205,s=52;
-    for(const [r,col,d] of [[m.T,VE,''],[m.M,BL,'7 5'],[m.PL,RO,'']]) el(sv,'circle',{cx,cy,r:Math.max(0,r*s*.8),fill:r===m.PL?'#FBE3E3':'none',stroke:col,'stroke-width':2.2,'stroke-dasharray':d});
-    lab(sv,cx,18,'Champ observé',{s:M?18:15});
-    line(sv,{X:x=>x,Y:y=>y},[cx-5,cy],[cx+5,cy],{w:1.3});line(sv,{X:x=>x,Y:y=>y},[cx,cy-5],[cx,cy+5],{w:1.3});
-    lab(sv,cx,cy+22,'A');
-    el(sv,'circle',{cx,cy:cy-b*s*.8,r:5,fill:c,stroke:'#fff','stroke-width':1.5}); if(b>.35){ // nom B : première place où aucun cercle ne le touche
-      const yb=cy-b*s*.8,h=M?18:16,rs=[m.PL,m.M,m.T].map(r=>r*s*.8),ok=(x,y)=>{const u=h*.42+2,w=h*.38+3,dx=Math.max(0,Math.abs(x-cx)-u),dy=Math.max(0,Math.abs(y-cy)-w),a=Math.hypot(dx,dy),z=Math.hypot(Math.abs(x-cx)+u,Math.abs(y-cy)+w);return !rs.some(r=>r>a&&r<z)&&!(Math.abs(x-cx)<u+7&&y+w>cy-7);};
-      const q=[16,18,20,22,24,27,30,34,38,42].flatMap(d=>[[0,-d],[0,d],[d,0],[-d,0],[d*.8,-d*.7],[d*.8,d*.7]]).find(p=>ok(cx+p[0],yb+p[1]))||[0,-16];
-      lab(sv,cx+q[0],yb+q[1]+h*.34,'B',{c,b:1}); }
-    lab(sv,60,385,'pleine lumière',{s:13,c:RO});lab(sv,160,385,'moyen',{s:13,c:BL});lab(sv,245,385,'total',{s:13,c:VE});
+    // petit écran : schéma réduit à gauche, légende à droite, pour garder la coupe et les curseurs à l'écran
+    const pt=petit.matches,W=pt?470:310,H=pt?206:360,cx=pt?122:155,cy=pt?103:178,q=pt?27.5:41.6,h=pt?19:M?18:16;
+    sv.setAttribute('viewBox',`0 0 ${W} ${H}`); const id={X:x=>x,Y:y=>y};
+    const cer=[[m.T,VE,'','total'],[m.M,BL,'7 5','moyen'],[m.PL,RO,'','pleine lumière']];
+    for(const [r,col,d] of cer) el(sv,'circle',{cx,cy,r:Math.max(0,r*q),fill:col===RO?'#FBE3E3':'none',stroke:col,'stroke-width':2.2,'stroke-dasharray':d});
+    line(sv,id,[cx-5,cy],[cx+5,cy],{w:1.3});line(sv,id,[cx,cy-5],[cx,cy+5],{w:1.3});
+    lab(sv,cx,cy+22,'A',{s:h});
+    const yB=cy-b*q; el(sv,'circle',{cx,cy:yB,r:5,fill:c,stroke:'#fff','stroke-width':1.5});
+    if(b>.35){ // nom B : première place où aucun cercle, ni A, ni le cadre ne le touche
+      const u=h*.42+2,w=h*.38+3,rs=cer.map(z=>z[0]*q),haut=pt?1:26;
+      const ok=(x,y)=>{const ax=Math.abs(x-cx),ay=Math.abs(y-cy),a=Math.hypot(Math.max(0,ax-u),Math.max(0,ay-w)),z=Math.hypot(ax+u,ay+w);
+        return y-w>=haut&&!rs.some(r=>r>a-1&&r<z+1)&&!(ax<u+9&&y+w>cy-7&&y-w<cy+26);};
+      const g=[16,18,20,22,24,27,30,34,38,42,46,50,55,60,66,72].flatMap(d=>[[0,-d],[0,d],[d,0],[-d,0],[d*.8,-d*.7],[d*.8,d*.7],[d,-d*.3],[d,d*.3],[d*.5,-d],[d*.5,d],[d,d]]).find(p=>ok(cx+p[0],yB+p[1]))||[20,0];
+      lab(sv,cx+g[0],yB+g[1]+h*.34,'B',{c,b:1,s:h}); }
+    if(pt){ lab(sv,355,34,'Champ observé',{s:20,b:1});
+      [...cer].reverse().forEach(([r,col,d,t],i)=>{const y=78+i*38;line(sv,id,[268,y-6],[304,y-6],{c:col,w:2.6,d});lab(sv,316,y,t,{s:20,c:col}).setAttribute('text-anchor','start');}); }
+    else { lab(sv,cx,18,'Champ observé',{s:15}); lab(sv,60,350,'pleine lumière',{s:13,c:RO});lab(sv,160,350,'moyen',{s:13,c:BL});lab(sv,245,350,'total',{s:13,c:VE}); }
     const e=Math.round(part(b,L,P)*100);
-    const T=['B est dans le <b>champ de pleine lumière</b> : aucun rayon n\'est arrêté par L.','B est dans le champ de contour, à l\'intérieur du <b>champ moyen</b> : L arrête moins de la moitié du faisceau.','B est dans le champ de contour, entre le bord du champ moyen et celui du <b>champ total</b> : L arrête plus de la moitié du faisceau.','B est <b>hors du champ total</b> : plus aucun rayon ne traverse, B est invisible.'];
-    const ed=Math.abs(b-m.PL)<.006?'B est au <b>bord du champ de pleine lumière</b> : le rayon du haut frôle le bord de L, le faisceau est encore entier.':Math.abs(b-m.M)<.006?'B est au <b>bord du champ moyen</b> : le rayon moyen touche le bord de L, la moitié du faisceau est arrêtée.':Math.abs(b-m.T)<.006?'B est au <b>bord du champ total</b> : un seul rayon passe encore.':T[z];
+    const T=['B est dans le <b>champ de pleine lumière</b>&nbsp;: aucun rayon n\'est arrêté par L.','B est dans le champ de contour, à l\'intérieur du <b>champ moyen</b>&nbsp;: L arrête moins de la moitié du faisceau.','B est dans le champ de contour, entre le bord du champ moyen et celui du <b>champ total</b>&nbsp;: L arrête plus de la moitié du faisceau.','B est <b>hors du champ total</b>&nbsp;: plus aucun rayon ne traverse, B est invisible.'];
+    const ed=Math.abs(b-m.PL)<.006?'B est au <b>bord du champ de pleine lumière</b>&nbsp;: le rayon du haut frôle le bord de L, le faisceau est encore entier.':Math.abs(b-m.M)<.006?'B est au <b>bord du champ moyen</b>&nbsp;: le rayon moyen touche le bord de L, la moitié du faisceau est arrêtée.':Math.abs(b-m.T)<.006?'B est au <b>bord du champ total</b>&nbsp;: un seul rayon passe encore.':T[z];
     res1.innerHTML=ed+`<br>Éclairement : environ <b>${e} %</b> du maximum.<br><span class="f r">r<sub>PL</sub> = ${fmt(m.PL)} cm</span> &nbsp; <span class="f b">r<sub>M</sub> = ${fmt(m.M)} cm</span> &nbsp; <span class="f v">r<sub>T</sub> = ${fmt(m.T)} cm</span>`;
   }
   const res1=$('res1'),sB=$('sB'),sL=$('sL'),sP=$('sP'),vB=$('vB'),vL=$('vL'),vP=$('vP');
-  [sB,sL,sP].forEach(e=>e.addEventListener('input',draw));
+  [sB,sL,sP].forEach(e=>e.addEventListener('input',draw)); petit.addEventListener('change',draw);
   document.querySelectorAll('#place button').forEach(b=>b.addEventListener('click',()=>{const m=lim(+sL.value,+sP.value);sB.value=b.dataset.b==='A'?0:m[b.dataset.b];draw();}));
   draw();
 })();
