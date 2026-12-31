@@ -106,7 +106,8 @@ footer{text-align:center;font-size:13px;color:var(--mu);padding:20px;font-family
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker>
 <marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker>
-<marker id="ahi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker></defs>
+<marker id="ahi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker>
+<marker id="sv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#0B9444"/></marker><marker id="sr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#DC1F1F"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#DC1F1F"/></marker><marker id="ip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#7A3E9D"/></marker></defs>
 <rect width="640" height="290" fill="#fff"/>
 <g stroke="#000" fill="none" stroke-width="1.4">
 <line x1="70" y1="150" x2="600" y2="150" marker-end="url(#ah)"/>
@@ -114,15 +115,15 @@ footer{text-align:center;font-size:13px;color:var(--mu);padding:20px;font-family
 <line x1="395" y1="45" x2="395" y2="250"/>
 <line x1="510" y1="40" x2="510" y2="255"/>
 <line x1="215" y1="143" x2="215" y2="157"/>
-<line x1="110" y1="51" x2="330" y2="150"/>
-<line x1="395" y1="150" x2="565" y2="226.5"/>
-<line x1="100" y1="98.25" x2="330" y2="201.75"/>
-<line x1="330" y1="201.75" x2="395" y2="201.75" stroke-dasharray="5,4"/>
-<line x1="395" y1="201.75" x2="590" y2="201.75" marker-end="url(#ah)"/>
-<line x1="200" y1="91.5" x2="212" y2="96.9" marker-end="url(#sa)"/>
-<line x1="120" y1="107.25" x2="132" y2="112.65" marker-end="url(#sa)"/>
-<line x1="475" y1="186" x2="487" y2="191.4" marker-end="url(#sa)"/>
-<line x1="510" y1="150" x2="510" y2="200" stroke-width="3" marker-end="url(#ahi)"/>
+<line x1="110" y1="51" x2="330" y2="150" stroke="#0B9444"/>
+<line x1="395" y1="150" x2="565" y2="226.5" stroke="#0B9444"/>
+<line x1="100" y1="98.25" x2="330" y2="201.75" stroke="#DC1F1F"/>
+<line x1="330" y1="201.75" x2="395" y2="201.75" stroke="#DC1F1F" stroke-dasharray="5,4"/>
+<line x1="395" y1="201.75" x2="590" y2="201.75" stroke="#DC1F1F" marker-end="url(#hr)"/>
+<line x1="200" y1="91.5" x2="212" y2="96.9" stroke="#0B9444" marker-end="url(#sv)"/>
+<line x1="120" y1="107.25" x2="132" y2="112.65" stroke="#DC1F1F" marker-end="url(#sr)"/>
+<line x1="475" y1="186" x2="487" y2="191.4" stroke="#0B9444" marker-end="url(#sv)"/>
+<line x1="510" y1="150" x2="510" y2="200" stroke="#7A3E9D" stroke-width="3" marker-end="url(#ip)"/>
 <path d="M183,150 A32,32 0 0 1 185.8,136.9" marker-end="url(#sa)"/>
 <path d="M247,150 A32,32 0 0 1 244.2,163.1" marker-end="url(#sa)"/>
 <path d="M290,150 A40,40 0 0 1 293.5,133.6" marker-end="url(#sa)"/>
@@ -136,8 +137,8 @@ footer{text-align:center;font-size:13px;color:var(--mu);padding:20px;font-family
 <text x="208" y="171" font-style="italic">F</text>
 <text x="312" y="168" font-style="italic">H</text>
 <text x="373" y="168" font-style="italic">H'</text>
-<text x="516" y="142" font-style="italic">A' ≡ F'</text>
-<text x="492" y="220" font-style="italic">B'</text>
+<text x="516" y="142" font-style="italic" fill="#7A3E9D">A' ≡ F'</text>
+<text x="492" y="220" font-style="italic" fill="#7A3E9D">B'</text>
 <text x="344" y="38">(S)</text>
 <text x="498" y="32">Pfi</text>
 <text x="597" y="62" font-size="20">+</text>
@@ -151,7 +152,7 @@ footer{text-align:center;font-size:13px;color:var(--mu);padding:20px;font-family
 </g>
 </svg>
 </div>
-<p>Le rayon passant par H ressort par H' sans changer de direction (système dans l'air) ; le rayon passant par F ressort parallèle à l'axe. Les deux se coupent en B', dans le plan focal image (la feuille).</p></div></details></div><div class="q"><p class="qt"><span class="qn">3)</span> Où se trouve l'objet AB ? Où se forme l'image A'B' ?</p>
+<p>Le rayon passant par H (en vert) ressort par H' sans changer de direction (système dans l'air) ; le rayon passant par F (en rouge) ressort parallèle à l'axe. Les deux se coupent en B', dans le plan focal image (la feuille).</p></div></details></div><div class="q"><p class="qt"><span class="qn">3)</span> Où se trouve l'objet AB ? Où se forme l'image A'B' ?</p>
 <details class="cor"><summary>Voir la correction</summary><div class="cbody"><p>Cette question est identique à la question 1 : voir la correction de la question 1.</p></div></details></div><div class="q"><p class="qt"><span class="qn">4)</span> Calculer le diamètre apparent du Soleil.</p>
 <details class="cor"><summary>Voir la correction</summary><div class="cbody"><p>Dans le triangle H'F'B' :</p>
 <div class="boxw"><div class="box">tan α = <span class="fr"><span><span class="ov">A'B'</span></span><span><span class="ov">H'F'</span></span></span> ≈ α</div><div class="unit">α en rad (angle petit)</div></div>

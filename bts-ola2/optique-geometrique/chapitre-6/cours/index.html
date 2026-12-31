@@ -68,7 +68,7 @@ u.et{font-weight:bold;color:var(--bleu)}
 .duo{display:grid;grid-template-columns:3fr 2fr;gap:10px;align-items:start}
 @media (max-width:640px){.duo{grid-template-columns:1fr}}
 table.t{border-collapse:collapse;margin:8px auto;font-size:.95em}table.t td,table.t th{border:1px solid #9ab;padding:4px 9px;text-align:center}table.t th{background:#D9E2F3}
-.r{color:var(--rouge)}.b{color:#1F4FBF}.v{color:var(--vert)}
+.r{color:#C76500}.b{color:#111111}.v{color:#7A3E9D}
 .step{min-height:0}
 .arr{display:inline-grid;grid-template-rows:1.15em 2px 1.15em;vertical-align:middle;position:relative;top:-.107em;margin:0 .35em;justify-items:center;align-items:end}
 .arr small{font-size:.75em;padding:0 1.1em;line-height:1.2}
@@ -194,7 +194,7 @@ function tick(svg, v, x, label, up, off = 0, dx = 0) {
 const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
 
 
-const RO='#C00000',BL='#1F4FBF',VE='#1B7F3B';
+const RO='#E07A00',BL='#111111',VE='#7A3E9D';
 const sub=(a,b)=>a+'<tspan font-size="11" dx="1" dy="4" stroke-width="0">'+b+'</tspan>';
 const M=innerWidth<560; // téléphone : noms agrandis
 function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.id==='svg2'?20:M?18:16),'text-anchor':'middle',fill:o.c||'#000','font-weight':o.b?'bold':'normal'},t);}
@@ -214,7 +214,7 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
     const L=+sL.value,P=+sP.value,b=+sB.value,m=lim(L,P);
     vB.textContent=fmt(b)+' cm';vL.textContent=fmt(L)+' cm';vP.textContent=fmt(P)+' cm';
     svg.innerHTML='';defs(svg);sv.innerHTML='';defs(sv);
-    const z=b<=m.PL+.004?0:b<=m.M+.004?1:b<=m.T+.004?2:3, c=['#C00000','#1F4FBF','#1B7F3B','#666'][z], E=AP+.75;
+    const z=b<=m.PL+.004?0:b<=m.M+.004?1:b<=m.T+.004?2:3, c=['#E07A00','#111111','#7A3E9D','#666'][z], E=AP+.75;
     const at=(yp,x)=>b+(yp-b)*x/AP;
     // plus haut rayon qui passe par L : arrivée sur P
     const top=Math.min(P,b+(L-b)*AP/AL), ok=top>-P+1e-3;
@@ -232,7 +232,7 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
     const pt=petit.matches,W=pt?470:310,H=pt?206:360,cx=pt?122:155,cy=pt?103:178,q=pt?27.5:41.6,h=pt?19:M?18:16;
     sv.setAttribute('viewBox',`0 0 ${W} ${H}`); const id={X:x=>x,Y:y=>y};
     const cer=[[m.T,VE,'','total'],[m.M,BL,'7 5','moyen'],[m.PL,RO,'','pleine lumière']];
-    for(const [r,col,d] of cer) el(sv,'circle',{cx,cy,r:Math.max(0,r*q),fill:col===RO?'#FBE3E3':'none',stroke:col,'stroke-width':2.2,'stroke-dasharray':d});
+    for(const [r,col,d] of cer) el(sv,'circle',{cx,cy,r:Math.max(0,r*q),fill:col===RO?'#FDEBD3':'none',stroke:col,'stroke-width':2.2,'stroke-dasharray':d});
     line(sv,id,[cx-5,cy],[cx+5,cy],{w:1.3});line(sv,id,[cx,cy-5],[cx,cy+5],{w:1.3});
     lab(sv,cx,cy+22,'A',{s:h});
     const yB=cy-b*q; el(sv,'circle',{cx,cy:yB,r:5,fill:c,stroke:'#fff','stroke-width':1.5});
@@ -266,7 +266,7 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
   const P=[
    ['Étape 1','le montage.',`L<sub>1</sub> (rayon 2 cm), diaphragme D (rayon 0,6 cm) à 3,5 cm de L<sub>1</sub>, et L<sub>2</sub> (rayon 3,5 cm) à 7 cm de L<sub>1</sub>. Le point A est sur l'axe, 2 cm avant L<sub>1</sub>. Distance focale image de L<sub>1</sub> : ${f("f′<sub>1</sub> = 1,5 cm")}.`],
    ['Étape 2','chercher le plan des champs, donc l\'image intermédiaire A<sub>1</sub>.',
-     G+`On utilise le rayon <b class="b">bleu</b> qui arrive au bord de L<sub>1</sub>. Le rayon parallèle qui passe par le centre de L<sub>1</sub> (<span style="color:#E67E00">orange</span>) coupe le plan focal image au foyer secondaire φ′<sub>1</sub>. Le rayon émergent passe par φ′<sub>1</sub> et coupe l'axe en A<sub>1</sub>. (Rayon de construction : on ne tient pas compte de D.)`+Z
+     G+`On utilise le rayon <b class="b">noir</b> qui arrive au bord de L<sub>1</sub>. Le rayon parallèle qui passe par le centre de L<sub>1</sub> (<span style="color:#0B9444">vert</span>) coupe le plan focal image au foyer secondaire φ′<sub>1</sub>. Le rayon émergent passe par φ′<sub>1</sub> et coupe l'axe en A<sub>1</sub>. (Rayon de construction : on ne tient pas compte de D.)`+Z
      +C+f(`${F('1',ov(s_('L','1')+s_('A','1')))} = ${F('1',ov(s_('L','1')+'A'))} + ${F('1','f′<sub>1</sub>')} = ${F('1','−2')} + ${F('1','1,5')}`)+` donc ${f(ov(s_('L','1')+s_('A','1'))+' = 6 cm')}. Le calcul confirme le tracé. Le plan des champs (PDC) est le plan de A<sub>1</sub>.`+Z+ch(`A ${ar(1)} A<sub>1</sub>`)],
    ['Étape 3','chercher la pupille, vue de A<sub>1</sub> sous le plus petit angle.',
      G+`Depuis A<sub>1</sub>, on vise le bord de L<sub>1</sub> et le bord de D : c'est D qui est vu sous le plus petit angle (trait <span style="color:#C2185B">rose</span>).`+Z
@@ -275,13 +275,13 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
      G+`Depuis le centre de D, on vise le bord de L<sub>1</sub> et le bord de L<sub>2</sub> : c'est L<sub>1</sub> qui est vue sous le plus petit angle (trait <span style="color:#C2185B">rose</span>).`+Z
      +C+`${f(`L<sub>1</sub> : ${F('2','3,5')} = 0,57`)} ; ${f(`L<sub>2</sub> : ${F('3,5','3,5')} = 1`)}. L<sub>1</sub> est le DC et la lucarne intermédiaire.`+Z+ch(`LI ≡ DC ≡ L<sub>1</sub> ${ar(2)} LS`)],
    ['Étape 5','bord du <span class="r">champ de pleine lumière</span>.',
-     G+`On part du bord E de la lucarne et on passe par le bord F de la pupille, du même côté de l'axe. La droite <b class="r">rouge</b> coupe le PDC en B<sub>PLi</sub>.`+Z
+     G+`On part du bord E de la lucarne et on passe par le bord F de la pupille, du même côté de l'axe. La droite <b class="r">orange</b> coupe le PDC en B<sub>PLi</sub>.`+Z
      +C+`Triangles de sommet F : ${f(`IB<sub>PLi</sub> = ${F('2,5','3,5')} × (2 − 0,6) = 1 cm`)}, donc ${f('<b class="r">r<sub>PLi</sub> = 1 − 0,6 = 0,40 cm</b>')}.`+Z+ch(`AB<sub>PL</sub> ${ar(1)} A<sub>1</sub>B<sub>PLi</sub>`)],
    ['Étape 6','bord du <span class="b">champ moyen</span>.',
-     G+`Toujours à partir de E, on passe par le centre G de la pupille. La droite <b class="b">bleue</b> coupe le PDC en B<sub>Mi</sub>.`+Z
+     G+`Toujours à partir de E, on passe par le centre G de la pupille. La droite <b class="b">noire</b> coupe le PDC en B<sub>Mi</sub>.`+Z
      +C+`Triangles de sommet G : ${f(`<b class="b">r<sub>Mi</sub></b> = ${F('2,5','3,5')} × 2 = <b class="b">1,43 cm</b>`)}.`+Z+ch(`AB<sub>M</sub> ${ar(1)} A<sub>1</sub>B<sub>Mi</sub>`)],
    ['Étape 7','bord du <span class="v">champ total</span>.',
-     G+`À partir de E, on passe par l'autre bord H de la pupille. La droite <b class="v">verte</b> coupe le PDC en B<sub>Ti</sub>.`+Z
+     G+`À partir de E, on passe par l'autre bord H de la pupille. La droite <b class="v">violette</b> coupe le PDC en B<sub>Ti</sub>.`+Z
      +C+`Triangles de sommet H : ${f(`KB<sub>Ti</sub> = ${F('2,5','3,5')} × (2 + 0,6) = 1,86 cm`)}, donc ${f('<b class="v">r<sub>Ti</sub> = 1,86 + 0,6 = 2,46 cm</b>')}.<br>Vérification : ${f('2r<sub>Mi</sub> − r<sub>PLi</sub> = 2,86 − 0,40 = 2,46 cm')}.`+Z+ch(`AB<sub>T</sub> ${ar(1)} A<sub>1</sub>B<sub>Ti</sub>`)],
    ['Bilan','les diamètres des champs dans les trois espaces.',
      `Le point le plus proche de l'axe est le bord du CPL, le plus éloigné celui du champ total. On passe aux autres espaces avec ${f('γ<sub>1</sub> = −3')} (on divise par 3) et ${f('γ<sub>2</sub> = 2')} (on multiplie par 2).
@@ -293,7 +293,7 @@ function lab(svg,x,y,t,o={}){return el(svg,'text',{x,y,'font-size':o.s||(M&&svg.
     for(const s of [1,-1]) line(svg,v,[3.5,s*.6],[3.5,s*2.8],{w:4});
     line(svg,v,[-2,-.08],[-2,.08],{w:1.3});
     if(n>=1) line(svg,v,[6,-3.4],[6,3.0],{w:1.2,d:'6 4'});
-    if(n===1){ line(svg,v,[-2,0],[0,2],{c:BL,w:2});line(svg,v,[0,2],[6,0],{c:BL,w:2});line(svg,v,[-1.2,-1.2],[1.62,1.62],{c:'#E67E00',w:1.7,d:'6 4'});line(svg,v,[1.5,-2.2],[1.5,2.4],{c:'#777',d:'4 4',w:1.2});dot(1.5,1.5,'#E67E00'); lab(svg,v.X(1.5)+24,v.Y(1.5)-13,sub('φ′','1'),{c:'#E67E00',b:1}); line(svg,v,[1.5,-.08],[1.5,.08],{w:1.3}); lab(svg,v.X(1.5)+16,v.Y(0)+20,sub('F′','1')); }
+    if(n===1){ line(svg,v,[-2,0],[0,2],{c:BL,w:2});line(svg,v,[0,2],[6,0],{c:BL,w:2});line(svg,v,[-1.2,-1.2],[1.62,1.62],{c:'#0B9444',w:1.7,d:'6 4'});line(svg,v,[1.5,-2.2],[1.5,2.4],{c:'#777',d:'4 4',w:1.2});dot(1.5,1.5,'#0B9444'); lab(svg,v.X(1.5)+24,v.Y(1.5)-13,sub('φ′','1'),{c:'#0B9444',b:1}); line(svg,v,[1.5,-.08],[1.5,.08],{w:1.3}); lab(svg,v.X(1.5)+16,v.Y(0)+20,sub('F′','1')); }
     if(n===2){ line(svg,v,[6,0],[3.5,.6],{c:'#C2185B',w:2.4});line(svg,v,[6,0],[0,2],{c:'#777',w:1.6}); }
     if(n===3){ line(svg,v,[3.5,0],[0,2],{c:'#C2185B',w:2.4});line(svg,v,[3.5,0],[7,3.5],{c:'#777',w:1.6}); }
     const D=[[.6,RO,'PLi'],[0,BL,'Mi'],[-.6,VE,'Ti']];

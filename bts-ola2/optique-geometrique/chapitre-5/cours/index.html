@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapitre 5 : diaphragmes de l'instrument, simulations (BTS OL A2)</title>
 <style>
-  :root { --bleu:#2F5496; --bleu2:#4472C4; --vert:#1B7F3B; --rouge:#C00000; --rose:#C2185B; --fond:#F5F7FB; }
+  :root { --bleu:#2F5496; --bleu2:#4472C4; --vert:#1B7F3B; --rouge:#C00000; --rose:#7A3E9D; --fond:#F5F7FB; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: "Times New Roman", Times, serif; font-size:18px; color:#111; background:var(--fond); line-height:1.45; }
   header { background:var(--bleu); color:#fff; padding:18px 16px; text-align:center; }
@@ -86,7 +86,7 @@
       <label><input type="radio" name="cons1" value="1"> A'</label>
       <label><input type="radio" name="cons1" value="2"> A''</label></div>
     <svg id="svg1" viewBox="0 0 760 300"></svg>
-    <div class="leg">Hachures : faisceau utile. En rose : le DO. En vert : PE et PS (en pointillés si elles sont virtuelles).</div>
+    <div class="leg">Hachures : faisceau utile. En orange : son bord. En violet : le DO, PE et PS (en pointillés si elles sont virtuelles).</div>
     <div class="ctrlcb"><input type="checkbox" id="cDelta"><label for="cDelta">Diaphragme Δ (exemple 2)</label></div>
     <div class="ctrl">
       <label for="sXd">Position de Δ</label><input type="range" id="sXd" min="0.3" max="5.7" step="0.1" value="1"><span class="val" id="vXd"></span>
@@ -195,7 +195,7 @@ function defs(svg) {
   const d = el(svg, 'defs', {});
   d.innerHTML = `
     <pattern id="h${svg.id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="7" stroke="#777" stroke-width="1"/></pattern>
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#E07A00" stroke-width="1"/></pattern>
     <marker id="a${svg.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
     <marker id="m${svg.id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -258,15 +258,15 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
     const top = pts.map(p => `${v.X(p[0])},${v.Y(p[1])}`).join(' ');
     const bot = pts.slice().reverse().map(p => `${v.X(p[0])},${v.Y(-p[1])}`).join(' ');
     el(svg, 'polygon', { points: top + ' ' + bot, fill: `url(#h${svg.id})`, stroke: 'none' });
-    el(svg, 'polyline', { points: top, fill: 'none', stroke: '#000', 'stroke-width': 1.5 });
-    el(svg, 'polyline', { points: pts.map(p => `${v.X(p[0])},${v.Y(-p[1])}`).join(' '), fill: 'none', stroke: '#000', 'stroke-width': 1.5 });
+    el(svg, 'polyline', { points: top, fill: 'none', stroke: '#E07A00', 'stroke-width': 1.5 });
+    el(svg, 'polyline', { points: pts.map(p => `${v.X(p[0])},${v.Y(-p[1])}`).join(' '), fill: 'none', stroke: '#E07A00', 'stroke-width': 1.5 });
     // axe, lentilles, foyers
     line(svg, v, [-6.4, 0], [12.4, 0], { w: 1 });
     const up = 0.35 * v.sc + 3; // le nom passe au-dessus du DO rose quand la lentille est le DO
     lens(svg, v, 0, R1, 'L₁', best.x === 0 ? up : 0); lens(svg, v, x2, R2, 'L₂', best.x === x2 ? up : 0);
     if (withD) { diaph(svg, v, xd, rd, Math.max(rd + 0.8, 2.2)); el(svg, 'text', { x: v.X(xd), y: v.Y(Math.max(rd + 0.8, 2.2)) - 8 - (Math.abs(xd) < 0.6 ? 18 : 0), 'font-size': 16, 'text-anchor': 'middle' }, 'Δ'); }
     // DO en rose
-    diaph(svg, v, best.x, best.r, best.r + 0.35, '#C2185B');
+    diaph(svg, v, best.x, best.r, best.r + 0.35, '#7A3E9D');
     // PE : image du DO par la partie avant (L1 si DO après L1)
     let pe, ps;
     if (best.x === 0) pe = { x: 0, r: R1, real: true };
@@ -275,12 +275,12 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
     else { const p = best.x - x2; const inv = 1 / f2 + 1 / p; const x = Math.abs(inv) < 1e-9 ? Infinity : 1 / inv; ps = { x: x2 + x, r: Math.abs(best.r * x / p), real: x > 0 }; }
     function drawP(p, name) {
       if (!isFinite(p.x) || p.x < -6.3 || p.x > 12.3) return name + ' à l\'infini ou hors du schéma';
-      if (!(p.x === best.x)) diaph(svg, v, p.x, p.r, p.r + 0.6, '#1B7F3B', p.real ? '' : '5 4');
+      if (!(p.x === best.x)) diaph(svg, v, p.x, p.r, p.r + 0.6, '#7A3E9D', p.real ? '' : '5 4');
       const top = (p.x === best.x ? best.r + 0.35 : p.r + 0.6);
       let ly = v.Y(top) - 8;
       for (const L of [[0, R1], [x2, R2]].concat(withD ? [[xd, Math.max(rd + 0.8, 2.2)]] : []))
         if (Math.abs(p.x - L[0]) < 0.7 && Math.abs(ly - (v.Y(L[1]) - 9)) < 18) ly = Math.min(ly, v.Y(L[1]) - 9) - 18;
-      el(svg, 'text', { x: v.X(p.x), y: ly, 'font-size': 15, fill: '#1B7F3B', 'text-anchor': 'middle' }, name);
+      el(svg, 'text', { x: v.X(p.x), y: ly, 'font-size': 15, fill: '#7A3E9D', 'text-anchor': 'middle' }, name);
       return `${name} : ${fmt(p.x)} cm après L₁ (rayon ${fmt(p.r)} cm), ${p.real ? 'réelle' : 'virtuelle'}`;
     }
     const tPE = best.x === 0 ? 'PE ≡ DO ≡ L₁' : drawP(pe, 'PE');
@@ -314,7 +314,7 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
     const mode = +document.querySelector('input[name="cons1"]:checked').value;
     let consTxt = '';
     if (mode > 0) {
-      const B = '#1565C0', O = '#E67E00', P = '#555';
+      const B = '#111111', O = '#0B9444', P = '#555';
       const segs = [[[-6.4, 0], [12.4, 0]], [[0, -R1], [0, R1]], [[x2, -R2], [x2, R2]]];
       for (let i = 0; i + 10 <= N; i += 10) for (const sg of [1, -1]) segs.push([[pts[i][0], sg * pts[i][1]], [pts[i + 10][0], sg * pts[i + 10][1]]]);
       for (const q of [pe, ps]) if (isFinite(q.x)) for (const sg of [1, -1]) segs.push([[q.x, sg * q.r], [q.x, sg * (q.r + 0.6)]]);
@@ -340,7 +340,7 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
       const xEnd1 = Math.min(xa1 + 0.8, 12.3);
       seg([0, h1], [xEnd1, h1 * (xa1 - xEnd1) / xa1], { c: B, w: 2 });                   // rayon émergent par φ'1
       dot(f1, s0 * f1);
-      consTxt = `<b>Construction de A'</b><br><b>Graphiquement</b> : le rayon bleu part de A et arrive sur L₁ au bord du faisceau utile. On trace le rayon parallèle à lui passant par le centre de L₁ (en orange) : il coupe le plan focal image de L₁ (pointillés, en F'₁) au foyer secondaire φ'₁. Le rayon émergent passe par φ'₁ : il coupe l'axe en A' (${fmt(xa1)} cm après L₁).<div class="chainbox"><span class="chain">A ${ar(1)} A'</span></div>`;
+      consTxt = `<b>Construction de A'</b><br><b>Graphiquement</b> : le rayon noir part de A et arrive sur L₁ au bord du faisceau utile. On trace le rayon parallèle à lui passant par le centre de L₁ (en vert) : il coupe le plan focal image de L₁ (pointillés, en F'₁) au foyer secondaire φ'₁. Le rayon émergent passe par φ'₁ : il coupe l'axe en A' (${fmt(xa1)} cm après L₁).<div class="chainbox"><span class="chain">A ${ar(1)} A'</span></div>`;
       }
       let lab2 = null;
       if (mode === 2) {
@@ -358,7 +358,7 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
         dot(x2 + f2, yP2);
         lab2 = [x2 + f2, yP2];
         const where2 = !isFinite(xa2) ? 'A\'\' est à l\'infini (le rayon émergent est parallèle à l\'axe)' : `il coupe l'axe en A'' (${fmt(Math.abs(xa2 - x2))} cm ${xa2 >= x2 ? 'après' : 'avant'} L₂, image ${xa2 >= x2 ? 'réelle' : 'virtuelle : on prolonge le rayon en pointillés'})`;
-        consTxt = `<b>Construction de A''</b><br><b>Graphiquement</b> : on part de A', image de A par L₁, qui sert d'objet pour L₂. ${xa1 > x2 ? 'A\' est après L₂ : c\'est un objet virtuel pour L₂, le rayon bleu se dirige vers A\' (prolongement en pointillés) et arrive sur L₂ avant.' : 'Le rayon bleu issu de A\' arrive sur L₂.'} On trace le rayon parallèle à lui passant par le centre de L₂ (en orange) : il coupe le plan focal image de L₂ (pointillés, en F'₂) au foyer secondaire φ'₂. Le rayon émergent passe par φ'₂ : ${where2}.<div class="chainbox"><span class="chain">A' ${ar(2)} A''</span></div>`;
+        consTxt = `<b>Construction de A''</b><br><b>Graphiquement</b> : on part de A', image de A par L₁, qui sert d'objet pour L₂. ${xa1 > x2 ? 'A\' est après L₂ : c\'est un objet virtuel pour L₂, le rayon noir se dirige vers A\' (prolongement en pointillés) et arrive sur L₂ avant.' : 'Le rayon noir issu de A\' arrive sur L₂.'} On trace le rayon parallèle à lui passant par le centre de L₂ (en vert) : il coupe le plan focal image de L₂ (pointillés, en F'₂) au foyer secondaire φ'₂. Le rayon émergent passe par φ'₂ : ${where2}.<div class="chainbox"><span class="chain">A' ${ar(2)} A''</span></div>`;
       }
       if (mode === 1) placeLab(f1, s0 * f1, "φ'<tspan font-size='11' dy='4'>1</tspan>", O);
       if (lab2) placeLab(lab2[0], lab2[1], "φ'<tspan font-size='11' dy='4'>2</tspan>", O);
@@ -411,17 +411,17 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
      `A ${ar(1)} A' ${ar(2)} A''`],
     [`<u>Étape 1</u> : on construit A', l'image de A par L₁. C'est l'image intermédiaire.<br><b>Par calcul</b> : relation de conjugaison, <span class="ov">OA'</span> = <span class="frac"><span><span class="ov">OA</span> × f'<sub>1</sub></span><span><span class="ov">OA</span> + f'<sub>1</sub></span></span> = <span class="frac"><span>−3,5 × 2</span><span>−3,5 + 2</span></span>, donc <span style="white-space:nowrap"><span class="ov">OA'</span> = 4,67 cm</span> : A' est à 4,67 cm après L₁.`,
      `A ${ar(1)} A'`],
-    [`<u>Étape 2</u> : on cherche le DO.<br><b>Graphiquement</b> : depuis A', on trace les droites qui joignent A' au bord de chaque diaphragme (L₁, Δ et L₂). Le bord vu sous le plus petit angle par rapport à l'axe est celui de Δ (droite rose) : <b>Δ est le DO</b>, c'est aussi la pupille intermédiaire.`,
+    [`<u>Étape 2</u> : on cherche le DO.<br><b>Graphiquement</b> : depuis A', on trace les droites qui joignent A' au bord de chaque diaphragme (L₁, Δ et L₂). Le bord vu sous le plus petit angle par rapport à l'axe est celui de Δ (droite violette) : <b>Δ est le DO</b>, c'est aussi la pupille intermédiaire.`,
      `DO ≡ Δ ≡ PI`],
     [`<u>Étape 3</u> : on trace le faisceau utile intermédiaire.<br><b>Graphiquement</b> : on part de A' et on trace les deux rayons qui s'appuient sur les bords de Δ ; on les prolonge jusqu'à L₁.`,
      `A ${ar(1)} A'`],
-    [`<u>Étape 4</u> : on construit A'', l'image de A' par L₂.<br><b>Graphiquement</b> : on prolonge un rayon du faisceau intermédiaire après A' jusqu'à L₂ (point I, en bleu). On trace le rayon parallèle à lui passant par le centre de L₂ (en orange) : il coupe le plan focal image de L₂ (pointillés, en F'₂) au foyer secondaire φ'₂. Le rayon émergent part de I et passe par φ'₂ : il coupe l'axe en A''.<br><b>Par calcul</b> : <span style="white-space:nowrap"><span class="ov">F<sub>2</sub>A'</span> = −0,33 cm</span>. Relation de Newton : <span class="ov">F'<sub>2</sub>A''</span> = <span class="frac"><span>f<sub>2</sub> × f'<sub>2</sub></span><span><span class="ov">F<sub>2</sub>A'</span></span></span> = <span class="frac"><span>−1 × 1</span><span>−0,33</span></span> = 3 cm. A'' est donc à 4 cm après L₂ (image réelle), comme sur le tracé.`,
+    [`<u>Étape 4</u> : on construit A'', l'image de A' par L₂.<br><b>Graphiquement</b> : on prolonge un rayon du faisceau intermédiaire après A' jusqu'à L₂ (point I, en noir). On trace le rayon parallèle à lui passant par le centre de L₂ (en vert) : il coupe le plan focal image de L₂ (pointillés, en F'₂) au foyer secondaire φ'₂. Le rayon émergent part de I et passe par φ'₂ : il coupe l'axe en A''.<br><b>Par calcul</b> : <span style="white-space:nowrap"><span class="ov">F<sub>2</sub>A'</span> = −0,33 cm</span>. Relation de Newton : <span class="ov">F'<sub>2</sub>A''</span> = <span class="frac"><span>f<sub>2</sub> × f'<sub>2</sub></span><span><span class="ov">F<sub>2</sub>A'</span></span></span> = <span class="frac"><span>−1 × 1</span><span>−0,33</span></span> = 3 cm. A'' est donc à 4 cm après L₂ (image réelle), comme sur le tracé.`,
      `A' ${ar(2)} A''`],
     [`<u>Étape 5</u> : on complète le faisceau utile.<br><b>Graphiquement</b> : on relie A aux deux points où le faisceau intermédiaire coupe L₁, puis on poursuit les deux rayons après A' jusqu'à L₂, et après L₂ jusqu'à A''.`,
      `A ${ar(1)} A' ${ar(2)} A''`],
-    [`<u>Étape 6</u> : on construit PE, l'image de Δ par L₁ (retour inverse de la lumière).<br><b>Graphiquement</b> : on trace le rayon qui arrive au bord de Δ parallèlement à l'axe : avant L₁, il passait par F₁. On trace aussi le rayon passant par le bord de Δ et le centre de L₁. Leurs prolongements (en pointillés) se coupent en PE : virtuelle, 2 cm après L₁, rayon 2 cm.`,
+    [`<u>Étape 6</u> : on construit PE, l'image de Δ par L₁ (retour inverse de la lumière).<br><b>Graphiquement</b> : on trace le rayon (en rouge) qui arrive au bord de Δ parallèlement à l'axe : avant L₁, il passait par F₁. On trace aussi le rayon (en vert) passant par le bord de Δ et le centre de L₁. Leurs prolongements (en pointillés) se coupent en PE : virtuelle, 2 cm après L₁, rayon 2 cm.`,
      `PE ${ar(1)} DO ≡ Δ`],
-    [`<u>Étape 7</u> : on construit PS, l'image de Δ par L₂.<br><b>Graphiquement</b> : depuis le bord de Δ, on trace le rayon parallèle à l'axe, qui ressort de L₂ par F'₂, et le rayon passant par le centre de L₂. Ils se coupent en PS : réelle, 1,25 cm après L₂, rayon 0,25 cm.`,
+    [`<u>Étape 7</u> : on construit PS, l'image de Δ par L₂.<br><b>Graphiquement</b> : depuis le bord de Δ, on trace le rayon parallèle à l'axe (en bleu), qui ressort de L₂ par F'₂, et le rayon (en vert) passant par le centre de L₂. Ils se coupent en PS : réelle, 1,25 cm après L₂, rayon 0,25 cm.`,
      `DO ≡ Δ ${ar(2)} PS`],
     [`<u>Bilan</u> : la chaîne des pupilles de l'exemple 2. Les rayons du faisceau utile qui entrent visent les bords de PE.`,
      `PE ${ar(1)} DO ≡ Δ ${ar(2)} PS`]
@@ -429,32 +429,32 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
   let k = 0;
   function draw() {
     svg.innerHTML = ''; defs(svg);
-    const G = '#1B7F3B';
+    const G = '#7A3E9D', VO = '#0B9444', RF = '#DC1F1F', BP = '#1746D1';
     if (k >= 5) {
       const top = [[xa, 0], [0, h1], [1, 1], [xA1, 0], [x2, h1 * (xA1 - x2) / xA1], [xA2, 0], [11.6, 0.364 / 4 * 1.6]];
       const pts = top.map(p => `${v.X(p[0])},${v.Y(p[1])}`).join(' ') + ' ' + top.slice().reverse().map(p => `${v.X(p[0])},${v.Y(-p[1])}`).join(' ');
       el(svg, 'polygon', { points: pts, fill: `url(#h${svg.id})` });
-      for (const s of [1, -1]) el(svg, 'polyline', { points: top.map(p => `${v.X(p[0])},${v.Y(s * p[1])}`).join(' '), fill: 'none', stroke: '#000', 'stroke-width': 1.5 });
+      for (const s of [1, -1]) el(svg, 'polyline', { points: top.map(p => `${v.X(p[0])},${v.Y(s * p[1])}`).join(' '), fill: 'none', stroke: '#E07A00', 'stroke-width': 1.5 });
     } else if (k === 3 || k === 4) {
-      for (const s of [1, -1]) { line(svg, v, [0, s * h1], [xA1, 0], { w: 1.5 }); }
+      for (const s of [1, -1]) { line(svg, v, [0, s * h1], [xA1, 0], { c: '#E07A00', w: 1.5 }); }
     }
     line(svg, v, [-4.8, 0], [11.8, 0], { w: 1 });
     lens(svg, v, 0, 2, 'L₁'); lens(svg, v, x2, 1.5, 'L₂');
     diaph(svg, v, 1, 1, 1.9); el(svg, 'text', { x: v.X(1), y: v.Y(1.9) - 8, 'font-size': 16, 'text-anchor': 'middle' }, 'Δ');
     if (k === 2) {
-      for (const [x, r, c] of [[0, 2, '#999'], [1, 1, '#C2185B'], [x2, 1.5, '#999']]) line(svg, v, [xA1, 0], [x, r], { c, w: 1.4, d: c === '#999' ? '5 4' : '' });
+      for (const [x, r, c] of [[0, 2, '#999'], [1, 1, '#7A3E9D'], [x2, 1.5, '#999']]) line(svg, v, [xA1, 0], [x, r], { c, w: 1.4, d: c === '#999' ? '5 4' : '' });
     }
-    if (k >= 2) diaph(svg, v, 1, 1, 1.35, '#C2185B');
+    if (k >= 2) diaph(svg, v, 1, 1, 1.35, '#7A3E9D');
     if (k >= 6) {
-      line(svg, v, [0, 1], [1, 1], { c: G }); line(svg, v, [-2, 0], [2, 2], { c: G, d: '6 4' }); line(svg, v, [0, 0], [2, 2], { c: G, d: '6 4' });
+      line(svg, v, [0, 1], [1, 1], { c: RF }); line(svg, v, [-2, 0], [2, 2], { c: RF, d: '6 4' }); line(svg, v, [0, 0], [2, 2], { c: VO, d: '6 4' });
       diaph(svg, v, 2, 2, 2.5, G, '5 4'); el(svg, 'text', { x: v.X(2), y: v.Y(2.5) - 8, 'font-size': 16, fill: G, 'text-anchor': 'middle' }, 'PE');
     }
     if (k >= 7) {
-      line(svg, v, [1, 1], [x2, 1], { c: G }); line(svg, v, [x2, 1], [7.7, -0.7], { c: G }); line(svg, v, [1, 1], [7.7, -0.34], { c: G });
+      line(svg, v, [1, 1], [x2, 1], { c: BP }); line(svg, v, [x2, 1], [7.7, -0.7], { c: BP }); line(svg, v, [1, 1], [7.7, -0.34], { c: VO });
       diaph(svg, v, 7.25, 0, 0.25, G); el(svg, 'text', { x: v.X(7.25), y: v.Y(0) - 20, 'font-size': 16, fill: G, 'text-anchor': 'middle' }, 'PS');
     }
     if (k === 4) {
-      const B = '#1565C0', O = '#E67E00', yI = h1 * (xA1 - x2) / xA1, sl = -h1 / xA1, yP = sl * (7 - x2);
+      const B = '#111111', O = '#0B9444', yI = h1 * (xA1 - x2) / xA1, sl = -h1 / xA1, yP = sl * (7 - x2);
       line(svg, v, [7, -1.25], [7, 0], { c: '#555', w: 1, d: '3 3' }); line(svg, v, [7, 0.78], [7, 1.25], { c: '#555', w: 1, d: '3 3' });
       line(svg, v, [xA1, 0], [x2, yI], { c: B, w: 1.8 });
       line(svg, v, [x2 - 0.9, -sl * 0.9], [7.6, sl * 1.6], { c: O, w: 1.5, d: '6 4' });
@@ -492,7 +492,7 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
     const d1 = Math.abs(xi), d2 = Math.abs(4 - xi);
     const t1 = Math.atan(R1 / d1) * 180 / Math.PI, t2 = Math.atan(R2 / d2) * 180 / Math.PI;
     const doL1 = t1 < t2;
-    const c1 = doL1 ? '#C00000' : '#1B7F3B', c2 = doL1 ? '#1B7F3B' : '#C00000';
+    const c1 = doL1 ? '#E07A00' : '#111111', c2 = doL1 ? '#111111' : '#E07A00';
     line(svg, v, [-4.9, 0], [5.9, 0], { w: 1 });
     lens(svg, v, 0, R1, 'L₁'); lens(svg, v, 4, R2, 'L₂');
     line(svg, v, [xi, 0], [0, R1], { c: c1, w: 2, d: xi < 0 ? '' : '' });
@@ -516,7 +516,7 @@ const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
     const place = xi < 0 ? 'A<sub>i</sub> est avant L<sub>1</sub> : image virtuelle pour L<sub>1</sub> (espace intermédiaire).' : 'A<sub>i</sub> est entre L<sub>1</sub> et L<sub>2</sub>.';
     res3.innerHTML = `${place}<br>θ<sub>1</sub> = ${fmt(t1)}°, θ<sub>2</sub> = ${fmt(t2)}° : ` +
       (Math.abs(t1 - t2) < 0.05 ? 'les deux angles sont égaux, le faisceau s\'appuie sur les deux diaphragmes.' :
-      `θ<sub>${doL1 ? 1 : 2}</sub> est le plus petit, donc <b>L<sub>${doL1 ? 1 : 2}</sub> est le DO</b>. En rouge : bord du faisceau utile.`);
+      `θ<sub>${doL1 ? 1 : 2}</sub> est le plus petit, donc <b>L<sub>${doL1 ? 1 : 2}</sub> est le DO</b>. En orange : bord du faisceau utile.`);
   }
   [sXi, sR1, sR2].forEach(e => e.addEventListener('input', draw));
   draw();
